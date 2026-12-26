@@ -18,6 +18,8 @@ re-implement.
 - **Starts hidden on untouched pages** — a fresh page shows the 💬 bubble plus a
   one-time onboarding coachmark. "Start Annotating" enters annotate mode; Skip / ×
   dismiss it. The choice persists in `localStorage` so it never reappears.
+- **Opens with the bar on pages that already have notes**, with annotate mode off.
+  The bar then says "Start annotating"; click it, or press `A`, to turn the mode on.
 - **Copy is always visible** next to the Annotate button — disabled with a nudge
   tooltip until the first annotation exists.
 - **Quick-action chips** in the composer (`Delete this` / `Reword this` /

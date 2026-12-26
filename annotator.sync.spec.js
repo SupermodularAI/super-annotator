@@ -64,7 +64,7 @@ async function startAnnotating(page) {
 test('desktop: the comment column can scroll clear of the toolbar, and all KPI cards match', async ({ browser }) => {
   const { ctx, page } = await openViewer(browser);
   await expect(page.locator('.annot-card').first()).toBeVisible();
-  await expect(page.locator('.annot-fab-row')).toContainText('Annotate mode on');
+  await expect(page.locator('.annot-fab-row')).toContainText('Start annotating');
   const looks = await page.evaluate(() => [...document.querySelectorAll('.kpis .card')].map(e => {
     const s = getComputedStyle(e); return [s.backgroundColor, s.borderRadius, s.borderTopColor, s.borderTopWidth].join(' ');
   }));

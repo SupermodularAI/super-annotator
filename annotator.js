@@ -302,6 +302,8 @@
       background: var(--sm-brand); box-shadow: 0 0 0 3px rgba(246,255,154,0.18);
       animation: annot-banner-pulse 2s ease-in-out infinite;
     }
+    body:not(.annot-mode) .annot-fab-row:not(.dragging) { cursor: pointer; }
+    body:not(.annot-mode) .annot-banner-dot { background: var(--sm-muted); box-shadow: none; animation: none; }
     @keyframes annot-banner-pulse {
       0%,100% { box-shadow: 0 0 0 3px rgba(246,255,154,0.18); }
       50%     { box-shadow: 0 0 0 5px rgba(246,255,154,0.05); }
@@ -1292,8 +1294,9 @@
 
   const bannerLabel = mkEl('span', 'annot-banner-label');
   const bannerDot   = mkEl('span', 'annot-banner-dot');
-  const bannerText  = mkEl('span'); bannerText.textContent = IS_TOUCH ? 'Tap to annotate' : 'Annotate mode on';
+  const bannerText  = mkEl('span');
   bannerLabel.append(bannerDot, bannerText);
+  updateBannerLabel();
 
   const shareBtn = mkEl('button', 'annot-banner-btn annot-share-btn');
   shareBtn.innerHTML = ICON_SHARE;
@@ -1311,6 +1314,8 @@
   attachTooltip(exitBtn, 'Exit annotate', 'Esc');
 
   fabRow.append(bannerLabel, shareBtn, actionsBtn, exitBtn);
+  // The label ignores the pointer, so a click on it arrives with the row as its target.
+  fabRow.addEventListener('click', (e) => { if (!mode && e.target === fabRow) enterAnnotate(); });
   // Multiplayer status chip: connection state + how many people are here.
   const liveChip = SYNC ? mkEl('span', 'annot-live-chip') : null;
   if (liveChip) { liveChip.dataset.status = 'connecting'; liveChip.textContent = 'Connecting'; fabRow.insertBefore(liveChip, shareBtn); }
@@ -1737,7 +1742,12 @@
   function toggleMode() {
     mode = !mode;
     document.body.classList.toggle('annot-mode', mode);
+    updateBannerLabel();
     if (!mode) clearHover();
+  }
+  // The banner also shows while the mode is off, e.g. when a page with notes loads.
+  function updateBannerLabel() {
+    bannerText.textContent = !mode ? 'Start annotating' : IS_TOUCH ? 'Tap to annotate' : 'Annotate mode on';
   }
 
   /* ── shared draggable position ────────────────────────────────────────
