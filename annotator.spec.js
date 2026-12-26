@@ -67,6 +67,24 @@ test('A key enters annotate mode', async ({ page }) => {
   await expect(page.locator('.annot-fab-row')).toContainText('Annotate mode on');
 });
 
+test('banner on a page with notes says the mode is off, and turns it on', async ({ page }) => {
+  const html = '<p id="p1">Hello</p>';
+  await load(page, html);
+  await page.locator('#p1').click();
+  await page.locator('.annot-popup textarea').fill('A note');
+  await page.keyboard.press('Control+Enter');
+  await expect(page.locator('.annot-card')).toContainText('A note');
+  await load(page, html);   // the note makes the banner open by itself
+  const banner = page.locator('.annot-fab-row');
+  await expect(banner).toBeVisible();
+  await expect(page.locator('body')).not.toHaveClass(/annot-mode/);
+  await expect(banner).not.toContainText('Annotate mode on');
+  await banner.getByText('Start annotating').click({ force: true });
+  await expect(page.locator('body')).toHaveClass(/annot-mode/);
+  await expect(banner).toContainText('Annotate mode on');
+  await expect(page.locator('.annot-popup')).toHaveCount(0);
+});
+
 test('Esc exits annotate mode', async ({ page }) => {
   await load(page, '<p id="p1">Hello</p>');
   await page.keyboard.press('a');
